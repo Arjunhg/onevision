@@ -110,7 +110,9 @@ def main() -> None:
     if args.command == "serve":
         configure_logging(args.agents_log_level)
     elif args.command == "run":
-        configure_logging(args.log_level)
+        # --debug controls SDK runtime behavior only and does not change Python logging level. Use --log-level DEBUG for verbose logs.
+        level = "DEBUG" if args.debug else args.log_level
+        configure_logging(level)
     else:
         configure_logging(config.log_level)
 
@@ -148,7 +150,6 @@ def main() -> None:
         no_demo=config.no_demo,
         video_track_override=None,
     )
-    # If no subcommand is provided, run with sane runtime defaults.
 
 
 if __name__ == "__main__":

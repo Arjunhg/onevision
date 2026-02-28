@@ -65,18 +65,20 @@ class VisionLearningPipeline:
         async with agent.join(call):
             feedback_task: asyncio.Task[None] | None = None
 
-            await agent.simple_response(
-                "Hello! I'm your Vision Learning Assistant. "
-                "I'll watch what you're doing and give you real-time guidance. "
-                "Let's get started!"
-            )
-            
-            if self.config.enable_proactive_feedback:
-                feedback_task = asyncio.create_task(
-                    self._feedback_loop.run(agent),
-                    name="proactive-feedback-loop",
-                )
             try:
+
+                await agent.simple_response(
+                    "Hello! I'm your Vision Learning Assistant. "
+                    "I'll watch what you're doing and give you real-time guidance. "
+                    "Let's get started!"
+                )
+                
+                if self.config.enable_proactive_feedback:
+                    feedback_task = asyncio.create_task(
+                        self._feedback_loop.run(agent),
+                        name="proactive-feedback-loop",
+                    )
+            
                 await agent.finish()
             finally:
                 await self._cancel_task(feedback_task)
