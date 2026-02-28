@@ -1890,6 +1890,21 @@ wheels = [
 ]
 
 [[package]]
+name = "onevision"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "python-dotenv" },
+    { name = "vision-agents", extra = ["deepgram", "gemini", "getstream", "ultralytics"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "python-dotenv", specifier = ">=1.2.1" },
+    { name = "vision-agents", extras = ["deepgram", "gemini", "getstream", "ultralytics"], specifier = ">=0.3.8" },
+]
+
+[[package]]
 name = "onnxruntime"
 version = "1.24.2"
 source = { registry = "https://pypi.org/simple" }
@@ -2116,21 +2131,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/8e/f3/b2a5e720cc56eaa38b4518e63aa577b4bbd60e8b05a00fe43ca051be5879/polars_runtime_32-1.38.1-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:61e8d73c614b46a00d2f853625a7569a2e4a0999333e876354ac81d1bf1bb5e2", size = 45336615, upload-time = "2026-02-06T18:12:14.074Z" },
     { url = "https://files.pythonhosted.org/packages/f1/8d/ee2e4b7de948090cfb3df37d401c521233daf97bfc54ddec5d61d1d31618/polars_runtime_32-1.38.1-cp310-abi3-win_amd64.whl", hash = "sha256:08c2b3b93509c1141ac97891294ff5c5b0c548a373f583eaaea873a4bf506437", size = 45680732, upload-time = "2026-02-06T18:12:19.097Z" },
     { url = "https://files.pythonhosted.org/packages/bf/18/72c216f4ab0c82b907009668f79183ae029116ff0dd245d56ef58aac48e7/polars_runtime_32-1.38.1-cp310-abi3-win_arm64.whl", hash = "sha256:6d07d0cc832bfe4fb54b6e04218c2c27afcfa6b9498f9f6bbf262a00d58cc7c4", size = 41639413, upload-time = "2026-02-06T18:12:22.044Z" },
-]
-
-[[package]]
-name = "project"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "python-dotenv" },
-    { name = "vision-agents", extra = ["deepgram", "gemini", "ultralytics"] },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "python-dotenv", specifier = ">=1.2.1" },
-    { name = "vision-agents", extras = ["deepgram", "gemini", "ultralytics"], specifier = ">=0.3.8" },
 ]
 
 [[package]]
@@ -3245,6 +3245,9 @@ deepgram = [
 gemini = [
     { name = "vision-agents-plugins-gemini" },
 ]
+getstream = [
+    { name = "vision-agents-plugins-getstream" },
+]
 ultralytics = [
     { name = "vision-agents-plugins-ultralytics" },
 ]
@@ -3274,6 +3277,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/bc/39/c05f6524454fdd8e15f059f9e961a1e3cc5c3420b1b12b9044a9aa3db52e/vision_agents_plugins_gemini-0.3.8.tar.gz", hash = "sha256:c62ec86f5e5ce0c91ea3f1b680762087fb889cee99d49a8de95af7e447e3de31", size = 23255, upload-time = "2026-02-24T19:43:36.331Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/20/3d/70cb9cbec6bd18ac788a8241e5b69c471808703a84496cb1506d6b403286/vision_agents_plugins_gemini-0.3.8-py3-none-any.whl", hash = "sha256:e5ef4bad47146d8accfe718823e629b5a395e7402bb44bdb2e379a56f7bc0d7d", size = 27287, upload-time = "2026-02-24T19:43:34.581Z" },
+]
+
+[[package]]
+name = "vision-agents-plugins-getstream"
+version = "0.3.8"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "getstream", extra = ["telemetry", "webrtc"] },
+    { name = "vision-agents" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/da/3d/b865a06166982a694ae18bfb98633475f86d5bff4dab9fc6a1dd95ee87c7/vision_agents_plugins_getstream-0.3.8.tar.gz", hash = "sha256:8281c985c30da21673b1a51ffef11330e313a7300ab052421333cf061a8ebdb8", size = 17404, upload-time = "2026-02-24T19:43:40.331Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7b/55/358ae47adf49ab537adf0e35d0d7552334efd257faf3accbe7dbab108071/vision_agents_plugins_getstream-0.3.8-py3-none-any.whl", hash = "sha256:680e8ee154d8b63a6da04058d79adbc790209220dba80f0d0ab247c2b4455da4", size = 37780, upload-time = "2026-02-24T19:43:39.285Z" },
 ]
 
 [[package]]
