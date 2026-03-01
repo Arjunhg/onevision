@@ -1,7 +1,5 @@
 # OneVision — Real-Time Multimodal Learning Assistant
 
-> **WeMakeDevs Vision Agents Hackathon Entry**
->
 > An AI tutor that watches your camera or screen share in real time, listens to your voice,
 > and speaks back actionable guidance — creating an active feedback loop for hands-on learning.
 
