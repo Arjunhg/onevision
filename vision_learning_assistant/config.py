@@ -97,36 +97,77 @@ def resolve_yolo_model_path(preferred_path: str | None = None) -> str:
     return fallback
 
 
+# Supported assistant modes
+MODE_CAMERA = "camera"
+MODE_SCREEN_SHARE = "screen_share"
+VALID_MODES = {MODE_CAMERA, MODE_SCREEN_SHARE}
+
+
 @dataclass(frozen=True)
 class AssistantConfig:
     """Configuration values for pipeline, models, and runtime behavior."""
 
+    # --- General ---
+    assistant_mode: str  # "camera" or "screen_share"
     agent_user_id: str
     agent_user_name: str
     log_level: str
     no_demo: bool
+
+    # --- Gemini VLM ---
     gemini_model: str
     gemini_video_fps: int
     gemini_frame_buffer_seconds: int
+
+    # --- Deepgram ---
     deepgram_stt_model: str
     deepgram_tts_model: str
     deepgram_eager_turn_detection: bool
+
+    # --- YOLO (camera mode) ---
     yolo_model_path: str
     yolo_confidence_threshold: float
     yolo_image_size: int
     yolo_device: str
     yolo_fps: int
     yolo_max_workers: int
+
+    # --- Proactive feedback ---
     feedback_interval_seconds: float
     enable_proactive_feedback: bool
 
+    # --- Screen share mode ---
+    screen_share_fps: float
+    screen_share_change_threshold: float
+
+    @property # Can be accessed as config.is_screen_share_mode without parentheses, and it will compute the value on the fly
+    def is_screen_share_mode(self) -> bool:
+        """Return True when the assistant is in screen-share analysis mode."""
+        return self.assistant_mode == MODE_SCREEN_SHARE
+
     @classmethod
-    def from_env(cls) -> "AssistantConfig":
-        """Build configuration from environment variables."""
+    def from_env(cls, mode_override: str | None = None) -> "AssistantConfig":
+        """Build configuration from environment variables.
+
+        Args:
+            mode_override: If provided, overrides the ``VISION_ASSISTANT_MODE``
+                           environment variable.  Must be ``"camera"`` or
+                           ``"screen_share"``.
+        """
         preferred_model = os.getenv("VISION_YOLO_MODEL_PATH")
         model_path = resolve_yolo_model_path(preferred_model)
 
+        raw_mode = (mode_override or os.getenv("VISION_ASSISTANT_MODE", MODE_CAMERA)).strip().lower()
+        if raw_mode not in VALID_MODES:
+            LOGGER.warning(
+                "Unknown assistant mode '%s'. Falling back to '%s'.",
+                raw_mode,
+                MODE_CAMERA,
+            )
+            raw_mode = MODE_CAMERA
+
         return cls(
+            assistant_mode=raw_mode,
             agent_user_id=os.getenv("VISION_AGENT_USER_ID", "vision-learning-assistant"),
             agent_user_name=os.getenv(
                 "VISION_AGENT_USER_NAME",
@@ -165,5 +206,10 @@ class AssistantConfig:
             enable_proactive_feedback=_env_bool(
                 "VISION_ENABLE_PROACTIVE_FEEDBACK",
                 True,
+            ),
+            screen_share_fps=_env_float("VISION_SCREEN_SHARE_FPS", 2.0),
+            screen_share_change_threshold=_env_float(
+                "VISION_SCREEN_SHARE_CHANGE_THRESHOLD",
+                0.05,
             ),
         )
