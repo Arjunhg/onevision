@@ -1,0 +1,235 @@
+/* ─── Call root ───────────────────────────────────────────────────────────── */
+.call-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--bg-base);
+  overflow: hidden;
+}
+
+/* ─── Top bar ─────────────────────────────────────────────────────────────── */
+.call-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1.25rem;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  height: 52px;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.topbar-logo {
+  font-size: 1.2rem;
+  filter: drop-shadow(0 0 8px var(--accent));
+}
+
+.topbar-title {
+  font-size: 1rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #a8b4ff, #5b6ef8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.topbar-center {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.topbar-session {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+  padding: 2px 8px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.topbar-timer {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  font-family: monospace;
+}
+
+/* ─── Mode badge ─────────────────────────────────────────────────────────── */
+.mode-badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.mode-badge--camera {
+  color: var(--text-secondary);
+  border-color: var(--border);
+  background: var(--bg-elevated);
+}
+
+.mode-badge--screen {
+  color: #a8b4ff;
+  border-color: rgba(91, 110, 248, 0.4);
+  background: rgba(91, 110, 248, 0.12);
+}
+
+/* ─── Agent badge ─────────────────────────────────────────────────────────── */
+.agent-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid;
+}
+
+.agent-badge--connected {
+  color: var(--success);
+  border-color: rgba(34, 201, 124, 0.3);
+  background: rgba(34, 201, 124, 0.08);
+}
+
+.agent-badge--waiting {
+  color: var(--warning);
+  border-color: rgba(245, 166, 35, 0.3);
+  background: rgba(245, 166, 35, 0.08);
+}
+
+.agent-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.agent-badge--connected .agent-badge-dot {
+  animation: pulse-green 2s infinite;
+}
+
+@keyframes pulse-green {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+/* ─── Stage ───────────────────────────────────────────────────────────────── */
+.call-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem;
+  overflow: hidden;
+  flex-wrap: wrap;
+}
+
+/* ─── Tiles ───────────────────────────────────────────────────────────────── */
+.tile {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tile--local {
+  /* Takes most of the stage when alone */
+  flex: 1 1 55%;
+  max-width: 800px;
+  aspect-ratio: 16 / 9;
+}
+
+.tile--remote {
+  flex: 1 1 35%;
+  max-width: 480px;
+  aspect-ratio: 16 / 9;
+}
+
+.tile--placeholder {
+  flex: 1 1 100%;
+  max-width: 600px;
+  aspect-ratio: 16 / 9;
+}
+
+/* The SDK's ParticipantView needs to fill its container */
+.participant-view {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.tile-label {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 2px 8px;
+  border-radius: 20px;
+  backdrop-filter: blur(4px);
+}
+
+/* ─── Agent placeholder ───────────────────────────────────────────────────── */
+.agent-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 2rem;
+  text-align: center;
+  width: 100%;
+  height: 100%;
+}
+
+.agent-placeholder-icon {
+  font-size: 3rem;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+
+.agent-placeholder-text {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.agent-placeholder-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.agent-placeholder-hint code {
+  font-size: 0.78rem;
+  background: var(--bg-elevated);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--info);
+}

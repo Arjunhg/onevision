@@ -12,3 +12,7 @@ wheels/
 
 # YOLO model
 *.pt
+
+# Frontend
+node_modules/
+dist/
