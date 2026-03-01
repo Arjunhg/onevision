@@ -8,7 +8,7 @@ from typing import Optional
 from dotenv import load_dotenv
 
 from vision_learning_assistant import AssistantConfig, VisionLearningPipeline
-from vision_learning_assistant.config import MODE_CAMERA, MODE_SCREEN_SHARE, VALID_MODES
+from vision_learning_assistant.config import MODE_AUTO, MODE_CAMERA, MODE_SCREEN_SHARE, VALID_MODES
 
 LOGGER = logging.getLogger(__name__)
 DEFAULT_CALL_TYPE = "default"
@@ -30,9 +30,10 @@ def _add_mode_argument(parser: argparse.ArgumentParser) -> None:
         choices=sorted(VALID_MODES),
         default=None,
         help=(
-            f"Assistant mode: '{MODE_CAMERA}' for physical-task coaching "
-            f"or '{MODE_SCREEN_SHARE}' for screen share analysis. "
-            "Defaults to VISION_ASSISTANT_MODE env var or 'camera'."
+            f"Assistant mode: '{MODE_CAMERA}' for physical-task coaching, "
+            f"'{MODE_SCREEN_SHARE}' for screen share analysis, "
+            f"'{MODE_AUTO}' to auto-detect from track type (default). "
+            "Defaults to VISION_ASSISTANT_MODE env var or 'auto'."
         ),
     )
 

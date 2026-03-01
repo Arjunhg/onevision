@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-# vision_learning_assistant.config
 LOGGER = logging.getLogger(__name__)
 
 YOLO_MODEL_CANDIDATES: tuple[str, ...] = (
@@ -16,6 +15,12 @@ YOLO_MODEL_CANDIDATES: tuple[str, ...] = (
     "yolo8n-pose.pt",
     "yolov8n-pose.pt",
 )
+
+# Supported assistant modes
+MODE_CAMERA = "camera"
+MODE_SCREEN_SHARE = "screen_share"
+MODE_AUTO = "auto"
+VALID_MODES = {MODE_CAMERA, MODE_SCREEN_SHARE, MODE_AUTO}
 
 
 def _env_bool(name: str, default: bool) -> bool:
@@ -97,34 +102,39 @@ def resolve_yolo_model_path(preferred_path: str | None = None) -> str:
     return fallback
 
 
-# Supported assistant modes
-MODE_CAMERA = "camera"
-MODE_SCREEN_SHARE = "screen_share"
-VALID_MODES = {MODE_CAMERA, MODE_SCREEN_SHARE}
-
-
 @dataclass(frozen=True)
 class AssistantConfig:
     """Configuration values for pipeline, models, and runtime behavior."""
 
-    # --- General ---
-    assistant_mode: str  # "camera" or "screen_share"
+    # General
+    assistant_mode: str
     agent_user_id: str
     agent_user_name: str
     log_level: str
     no_demo: bool
 
-    # --- Gemini VLM ---
+    # LLM provider: "gemini", "openrouter", or "nvidia"
+    llm_provider: str
+
+    # OpenRouter VLM (uses ChatCompletionsVLM with OpenRouter base URL)
+    openrouter_model: str
+
+    # Gemini VLM
     gemini_model: str
     gemini_video_fps: int
     gemini_frame_buffer_seconds: int
 
-    # --- Deepgram ---
+    # Nvidia VLM
+    nvidia_model: str
+    nvidia_video_fps: int
+    nvidia_frame_buffer_seconds: int
+
+    # Deepgram
     deepgram_stt_model: str
     deepgram_tts_model: str
     deepgram_eager_turn_detection: bool
 
-    # --- YOLO (camera mode) ---
+    # YOLO (camera mode)
     yolo_model_path: str
     yolo_confidence_threshold: float
     yolo_image_size: int
@@ -132,32 +142,42 @@ class AssistantConfig:
     yolo_fps: int
     yolo_max_workers: int
 
-    # --- Proactive feedback ---
+    # Proactive feedback
     feedback_interval_seconds: float
     enable_proactive_feedback: bool
 
-    # --- Screen share mode ---
+    # Echo suppression (prevents agent TTS re-entering STT loop)
+    echo_guard_enabled: bool
+    echo_guard_window_seconds: float
+    echo_guard_similarity_threshold: float
+    echo_guard_min_words: int
+
+    # Screen share mode
     screen_share_fps: float
     screen_share_change_threshold: float
 
-    @property # Can be accessed as config.is_screen_share_mode without parentheses, and it will compute the value on the fly
+    @property
     def is_screen_share_mode(self) -> bool:
-        """Return True when the assistant is in screen-share analysis mode."""
+        """Return True when the assistant is in screen-share mode."""
         return self.assistant_mode == MODE_SCREEN_SHARE
+
+    @property
+    def is_auto_mode(self) -> bool:
+        """Return True when mode should be selected from live track events."""
+        return self.assistant_mode == MODE_AUTO
 
     @classmethod
     def from_env(cls, mode_override: str | None = None) -> "AssistantConfig":
         """Build configuration from environment variables.
 
         Args:
-            mode_override: If provided, overrides the ``VISION_ASSISTANT_MODE``
-                           environment variable.  Must be ``"camera"`` or
-                           ``"screen_share"``.
+            mode_override: Optional mode override from CLI.
+                Accepted values: "camera", "screen_share", "auto".
         """
         preferred_model = os.getenv("VISION_YOLO_MODEL_PATH")
         model_path = resolve_yolo_model_path(preferred_model)
 
-        raw_mode = (mode_override or os.getenv("VISION_ASSISTANT_MODE", MODE_CAMERA)).strip().lower()
+        raw_mode = (mode_override or os.getenv("VISION_ASSISTANT_MODE", MODE_AUTO)).strip().lower()
         if raw_mode not in VALID_MODES:
             LOGGER.warning(
                 "Unknown assistant mode '%s'. Falling back to '%s'.",
@@ -169,29 +189,29 @@ class AssistantConfig:
         return cls(
             assistant_mode=raw_mode,
             agent_user_id=os.getenv("VISION_AGENT_USER_ID", "vision-learning-assistant"),
-            agent_user_name=os.getenv(
-                "VISION_AGENT_USER_NAME",
-                "Vision Learning Assistant",
-            ),
+            agent_user_name=os.getenv("VISION_AGENT_USER_NAME", "Vision Learning Assistant"),
             log_level=os.getenv("VISION_LOG_LEVEL", "INFO"),
             no_demo=_env_bool("VISION_NO_DEMO", False),
-            gemini_model=os.getenv("VISION_GEMINI_MODEL", "gemini-3-flash-preview"),
+            llm_provider=os.getenv("VISION_LLM_PROVIDER", "gemini").strip().lower(),
+            openrouter_model=os.getenv(
+                "VISION_OPENROUTER_MODEL",
+                "anthropic/claude-3.7-sonnet",
+            ),
+            gemini_model=os.getenv("VISION_GEMINI_MODEL", "gemini-2.0-flash"),
             gemini_video_fps=_env_int("VISION_GEMINI_VIDEO_FPS", 1),
-            gemini_frame_buffer_seconds=_env_int(
-                "VISION_GEMINI_FRAME_BUFFER_SECONDS",
-                10,
+            gemini_frame_buffer_seconds=_env_int("VISION_GEMINI_FRAME_BUFFER_SECONDS", 10),
+            nvidia_model=os.getenv(
+                "VISION_NVIDIA_MODEL",
+                "meta/llama-3.2-11b-vision-instruct",
             ),
-            deepgram_stt_model=os.getenv(
-                "VISION_DEEPGRAM_STT_MODEL",
-                "flux-general-en",
-            ),
-            deepgram_tts_model=os.getenv(
-                "VISION_DEEPGRAM_TTS_MODEL",
-                "aura-2-thalia-en",
-            ),
+            nvidia_video_fps=_env_int("VISION_NVIDIA_VIDEO_FPS", 1),
+            # Keep 1 frame by default to avoid "multi image" confusion on some models.
+            nvidia_frame_buffer_seconds=_env_int("VISION_NVIDIA_FRAME_BUFFER_SECONDS", 1),
+            deepgram_stt_model=os.getenv("VISION_DEEPGRAM_STT_MODEL", "flux-general-en"),
+            deepgram_tts_model=os.getenv("VISION_DEEPGRAM_TTS_MODEL", "aura-2-thalia-en"),
             deepgram_eager_turn_detection=_env_bool(
                 "VISION_DEEPGRAM_EAGER_TURN_DETECTION",
-                True,
+                False,  # Disabled: eager detection causes mid-sentence interrupts
             ),
             yolo_model_path=model_path,
             yolo_confidence_threshold=_env_float("VISION_YOLO_CONFIDENCE", 0.45),
@@ -199,14 +219,15 @@ class AssistantConfig:
             yolo_device=os.getenv("VISION_YOLO_DEVICE", "cpu"),
             yolo_fps=_env_int("VISION_YOLO_FPS", 12),
             yolo_max_workers=_env_int("VISION_YOLO_MAX_WORKERS", 4),
-            feedback_interval_seconds=_env_float(
-                "VISION_FEEDBACK_INTERVAL_SECONDS",
-                8.0,
+            feedback_interval_seconds=_env_float("VISION_FEEDBACK_INTERVAL_SECONDS", 45.0),
+            enable_proactive_feedback=_env_bool("VISION_ENABLE_PROACTIVE_FEEDBACK", True),
+            echo_guard_enabled=_env_bool("VISION_ECHO_GUARD_ENABLED", True),
+            echo_guard_window_seconds=_env_float("VISION_ECHO_GUARD_WINDOW_SECONDS", 30.0),
+            echo_guard_similarity_threshold=_env_float(
+                "VISION_ECHO_GUARD_SIMILARITY_THRESHOLD",
+                0.55,  # Lowered: STT garbles TTS output heavily ("npm" → "n p m")
             ),
-            enable_proactive_feedback=_env_bool(
-                "VISION_ENABLE_PROACTIVE_FEEDBACK",
-                True,
-            ),
+            echo_guard_min_words=_env_int("VISION_ECHO_GUARD_MIN_WORDS", 2),
             screen_share_fps=_env_float("VISION_SCREEN_SHARE_FPS", 2.0),
             screen_share_change_threshold=_env_float(
                 "VISION_SCREEN_SHARE_CHANGE_THRESHOLD",
